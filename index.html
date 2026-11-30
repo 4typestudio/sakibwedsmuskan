@@ -234,6 +234,33 @@ h2{font:500 clamp(27px,8vw,36px)/1.15 var(--serif);color:var(--wine);text-wrap:b
 @keyframes hint{0%,100%{opacity:.55}50%{opacity:1}}
 .spin{width:26px;height:26px;margin:0 auto 12px;border-radius:50%;border:2.5px solid rgba(201,164,92,.35);border-top-color:var(--wine);animation:spin 1s linear infinite}
 .ihint.ready .spin{display:none}
+
+/* ---------- Photo Gallery ---------- */
+#s-gallery{padding-block:50px 30px}
+.gallery-cats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 22px}
+.gallery-cats button{padding:8px 16px;border-radius:99px;border:1.5px solid rgba(201,164,92,.7);background:rgba(251,243,234,.85);color:var(--wine);font:500 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:all .25s}
+.gallery-cats button.active,.gallery-cats button:hover{background:linear-gradient(180deg,#8a2a3d,#5e1828);color:#f7e6b4;border-color:var(--gold)}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;max-width:520px;margin:0 auto}
+.gallery-grid .g-item{aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;box-shadow:0 8px 18px rgba(110,31,47,.2);cursor:pointer;background:#f0e2bf}
+.gallery-grid .g-item img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.gallery-grid .g-item:hover img{transform:scale(1.06)}
+.gallery-empty{text-align:center;padding:40px 20px;color:#9a727a;font-size:14px}
+#lightbox{position:fixed;inset:0;z-index:200;background:rgba(30,5,15,.92);display:none;align-items:center;justify-content:center;padding:20px}
+#lightbox.show{display:flex}
+#lightbox img{max-width:100%;max-height:85vh;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#lightbox .close{position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:50%;background:rgba(251,243,234,.9);border:none;font-size:22px;color:var(--wine);cursor:pointer}
+
+/* ---------- Reception Menu ---------- */
+#s-menu{padding-block:46px 30px}
+.menu-cats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 24px}
+.menu-cats button{padding:8px 16px;border-radius:99px;border:1.5px solid rgba(201,164,92,.7);background:rgba(251,243,234,.85);color:var(--wine);font:500 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.menu-cats button.active{background:linear-gradient(180deg,#8a2a3d,#5e1828);color:#f7e6b4;border-color:var(--gold)}
+.menu-list-public{max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.menu-card{background:linear-gradient(180deg,#fffaf0,#fbf0de);border:1.5px solid rgba(201,164,92,.7);border-radius:14px;padding:14px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;box-shadow:0 6px 16px rgba(110,31,47,.12)}
+.menu-card .left h4{font:600 16px var(--serif);color:var(--wine);margin-bottom:3px}
+.menu-card .left p{font:400 12px/1.5 var(--sans);color:#7a5058}
+.menu-card .badge{font:600 9.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-d);background:rgba(201,164,92,.15);padding:4px 9px;border-radius:99px;white-space:nowrap}
+.menu-empty{text-align:center;padding:36px 20px;color:#9a727a;font-size:14px}
 </style>
 </head>
 <body>
@@ -323,6 +350,32 @@ h2{font:500 clamp(27px,8vw,36px)/1.15 var(--serif);color:var(--wine);text-wrap:b
       <div class="tm2">1:00 PM</div>
       <div class="p2">Mannat Garden</div>
       <div class="dress"><em>Dress</em><span>As you wish</span></div>
+    </div>
+  </section>
+
+  <!-- PHOTO GALLERY -->
+  <section class="sec" id="s-gallery">
+    <div class="eyebrow rv">Memories</div>
+    <h2 class="rv">Photo Gallery</h2>
+    <p class="sub rv">Our special moments captured</p>
+    <div class="gallery-cats rv" id="gallery-cats">
+      <button class="active" data-cat="all">All</button>
+    </div>
+    <div class="gallery-grid rvb" id="gallery-grid">
+      <div class="gallery-empty">Loading photos…</div>
+    </div>
+  </section>
+
+  <!-- RECEPTION MENU -->
+  <section class="sec" id="s-menu">
+    <div class="eyebrow rv">Reception</div>
+    <h2 class="rv">Menu Card</h2>
+    <p class="sub rv">What we will serve on the special day</p>
+    <div class="menu-cats rv" id="menu-cats">
+      <button class="active" data-cat="all">All</button>
+    </div>
+    <div class="menu-list-public rvb" id="menu-list-public">
+      <div class="menu-empty">Loading menu…</div>
     </div>
   </section>
 
@@ -866,6 +919,163 @@ Promise.all([preload(),Promise.race([songReadyP,wait(9000)])]).then(function(){
   var h=$('#ihint');h.classList.add('ready');$('#ihtxt').textContent='Tap the book to open';
 });
 })();
+</script>
+
+<!-- Lightbox for gallery -->
+<div id="lightbox">
+  <button class="close" aria-label="Close">×</button>
+  <img src="" alt="Full photo">
+</div>
+
+<!-- Firebase Gallery + Menu Loader -->
+<script type="module">
+  const firebaseConfig = {
+    apiKey: "AIzaSyBF4CYQ-a6Hm0dujyYd1MGVmTk0mUAtVNE",
+    authDomain: "sakibwedsmuskan.firebaseapp.com",
+    projectId: "sakibwedsmuskan",
+    storageBucket: "sakibwedsmuskan.firebasestorage.app",
+    messagingSenderId: "576677287627",
+    appId: "1:576677287627:web:1491378275c7b7e15f2d4e",
+    measurementId: "G-BN3M9Y9MV9"
+  };
+
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  let allPhotos = [];
+  let currentCat = 'all';
+  let allMenu = [];
+  let currentMenuCat = 'all';
+
+  async function loadGallery() {
+    const grid = document.getElementById('gallery-grid');
+    const catsEl = document.getElementById('gallery-cats');
+    if (!grid) return;
+    try {
+      const q = query(collection(db, 'photos'), orderBy('createdAt', 'desc'));
+      const snap = await getDocs(q);
+      allPhotos = [];
+      const cats = new Set();
+      snap.forEach(d => {
+        const data = d.data();
+        allPhotos.push(data);
+        if (data.category) cats.add(data.category);
+      });
+      catsEl.innerHTML = '<button class="active" data-cat="all">All</button>';
+      [...cats].sort().forEach(c => {
+        const btn = document.createElement('button');
+        btn.dataset.cat = c;
+        btn.textContent = c;
+        catsEl.appendChild(btn);
+      });
+      catsEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          catsEl.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentCat = btn.dataset.cat;
+          renderGallery();
+        });
+      });
+      renderGallery();
+    } catch (e) {
+      console.error(e);
+      grid.innerHTML = '<div class="gallery-empty">Photos will appear here after upload</div>';
+    }
+  }
+
+  function renderGallery() {
+    const grid = document.getElementById('gallery-grid');
+    const filtered = currentCat === 'all' ? allPhotos : allPhotos.filter(p => p.category === currentCat);
+    if (!filtered.length) {
+      grid.innerHTML = '<div class="gallery-empty">No photos in this category yet</div>';
+      return;
+    }
+    grid.innerHTML = '';
+    filtered.forEach(p => {
+      const el = document.createElement('div');
+      el.className = 'g-item';
+      el.innerHTML = `<img src="${p.url}" alt="" loading="lazy">`;
+      el.addEventListener('click', () => openLightbox(p.url));
+      grid.appendChild(el);
+    });
+  }
+
+  const lb = document.getElementById('lightbox');
+  function openLightbox(url) {
+    lb.querySelector('img').src = url;
+    lb.classList.add('show');
+  }
+  if (lb) {
+    lb.querySelector('.close').addEventListener('click', () => lb.classList.remove('show'));
+    lb.addEventListener('click', e => { if (e.target === lb) lb.classList.remove('show'); });
+  }
+
+  async function loadPublicMenu() {
+    const list = document.getElementById('menu-list-public');
+    const catsEl = document.getElementById('menu-cats');
+    if (!list) return;
+    try {
+      const q = query(collection(db, 'menu'), orderBy('createdAt', 'desc'));
+      const snap = await getDocs(q);
+      allMenu = [];
+      const cats = new Set();
+      snap.forEach(d => {
+        const data = d.data();
+        allMenu.push(data);
+        if (data.category) cats.add(data.category);
+      });
+      catsEl.innerHTML = '<button class="active" data-cat="all">All</button>';
+      [...cats].sort().forEach(c => {
+        const btn = document.createElement('button');
+        btn.dataset.cat = c;
+        btn.textContent = c;
+        catsEl.appendChild(btn);
+      });
+      catsEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          catsEl.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentMenuCat = btn.dataset.cat;
+          renderMenu();
+        });
+      });
+      renderMenu();
+    } catch (e) {
+      console.error(e);
+      list.innerHTML = '<div class="menu-empty">Menu will appear here after adding items</div>';
+    }
+  }
+
+  function renderMenu() {
+    const list = document.getElementById('menu-list-public');
+    const filtered = currentMenuCat === 'all' ? allMenu : allMenu.filter(m => m.category === currentMenuCat);
+    if (!filtered.length) {
+      list.innerHTML = '<div class="menu-empty">No items in this category</div>';
+      return;
+    }
+    list.innerHTML = '';
+    filtered.forEach(m => {
+      const el = document.createElement('div');
+      el.className = 'menu-card';
+      el.innerHTML = `
+        <div class="left">
+          <h4>${m.name}</h4>
+          ${m.description ? `<p>${m.description}</p>` : ''}
+        </div>
+        <div class="badge">${m.category}</div>
+      `;
+      list.appendChild(el);
+    });
+  }
+
+  // Load after book opens (or after a short delay)
+  setTimeout(() => {
+    loadGallery();
+    loadPublicMenu();
+  }, 5000);
 </script>
 
 </body>
