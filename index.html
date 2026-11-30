@@ -261,6 +261,17 @@ h2{font:500 clamp(27px,8vw,36px)/1.15 var(--serif);color:var(--wine);text-wrap:b
 .menu-card .left p{font:400 12px/1.5 var(--sans);color:#7a5058}
 .menu-card .badge{font:600 9.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-d);background:rgba(201,164,92,.15);padding:4px 9px;border-radius:99px;white-space:nowrap}
 .menu-empty{text-align:center;padding:36px 20px;color:#9a727a;font-size:14px}
+
+/* ---------- Admin + Nav ---------- */
+#admin-btn{position:fixed;z-index:6;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);left:max(12px,env(safe-area-inset-left,0px));width:40px;height:40px;border-radius:50%;background:rgba(251,243,234,.92);border:1px solid var(--gold);box-shadow:0 4px 12px rgba(110,31,47,.18);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .8s;cursor:pointer;text-decoration:none;color:var(--wine)}
+.on-main #admin-btn{opacity:1;pointer-events:auto}
+#admin-btn svg{width:18px;height:18px;fill:var(--wine)}
+#nav-dots{position:fixed;right:max(8px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:8px;opacity:0;pointer-events:none;transition:opacity .8s}
+.on-main #nav-dots{opacity:1;pointer-events:auto}
+#nav-dots a{width:8px;height:8px;border-radius:50%;background:rgba(142,107,44,.35);border:1.5px solid transparent;transition:all .25s;display:block}
+#nav-dots a:hover,#nav-dots a.on{background:var(--wine);width:10px;height:10px;margin-left:-1px}
+.admin-link{font:500 10px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold-d);margin-top:28px;display:inline-block;opacity:.7;text-decoration:none}
+.admin-link:hover{opacity:1}
 </style>
 </head>
 <body>
@@ -271,6 +282,20 @@ h2{font:500 clamp(27px,8vw,36px)/1.15 var(--serif);color:var(--wine);text-wrap:b
 <div id="garland" aria-hidden="true"></div>
 <div id="strands" aria-hidden="true"></div>
 <button id="mus" type="button" aria-label="Pause music"></button>
+<a id="admin-btn" href="admin.html" title="Admin Panel" aria-label="Admin Panel">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5A3.5 3.5 0 0 1 8.5 12 3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5m7.43-2.53c.04-.32.07-.64.07-.97 0-.33-.03-.66-.07-1l2.11-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.31-.61-.22l-2.49 1c-.52-.4-1.06-.73-1.69-.98l-.37-2.65A.506.506 0 0 0 14 2h-4c-.25 0-.46.18-.5.42l-.37 2.65c-.63.25-1.17.59-1.69.98l-2.49-1c-.22-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.57 11c-.04.34-.07.67-.07 1 0 .33.03.65.07.97l-2.11 1.66c-.19.15-.25.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1.01c.52.4 1.06.74 1.69.99l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.63-.26 1.17-.59 1.69-.99l2.49 1.01c.22.08.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.66z"/></svg>
+</a>
+<nav id="nav-dots" aria-label="Section navigation">
+  <a href="#s1" title="Invite"></a>
+  <a href="#s2" title="Save the Date"></a>
+  <a href="#s3" title="Festivities"></a>
+  <a href="#s4" title="Our Story"></a>
+  <a href="#s5" title="Reception"></a>
+  <a href="#s-gallery" title="Gallery"></a>
+  <a href="#s-menu" title="Menu"></a>
+  <a href="#s6" title="Location"></a>
+  <a href="#s7" title="Closing"></a>
+</nav>
 
 <main id="app">
   <!-- 1 FIRST PAGE -->
@@ -409,6 +434,7 @@ h2{font:500 clamp(27px,8vw,36px)/1.15 var(--serif);color:var(--wine);text-wrap:b
     <h2 class="rv">We can't wait to celebrate with you</h2>
     <p class="fam rv"><b>Abdul Rahim Mallick &amp; Belaton Bibi</b>and<b>Moktar Molla &amp; Rani Bibi</b></p>
     <p class="sig rv">With love, Sakib &amp; Muskan's families</p>
+    <a class="admin-link rv" href="admin.html">Admin Login</a>
   </section>
 </main>
 
@@ -1076,6 +1102,21 @@ Promise.all([preload(),Promise.race([songReadyP,wait(9000)])]).then(function(){
     loadGallery();
     loadPublicMenu();
   }, 5000);
+
+  // Section nav dots highlight
+  const sections = ['s1','s2','s3','s4','s5','s-gallery','s-menu','s6','s7'];
+  const dots = document.querySelectorAll('#nav-dots a');
+  function updateDots() {
+    const y = window.scrollY + innerHeight * 0.35;
+    let active = 0;
+    sections.forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (el && el.offsetTop <= y) active = i;
+    });
+    dots.forEach((d, i) => d.classList.toggle('on', i === active));
+  }
+  window.addEventListener('scroll', updateDots, { passive: true });
+  setTimeout(updateDots, 4500);
 </script>
 
 </body>
