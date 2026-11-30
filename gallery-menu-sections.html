@@ -1,0 +1,385 @@
+<!-- 
+  ============================================================
+  এই ফাইলের কোডগুলো আপনার মূল index.html / invitation HTML-এ 
+  কপি করে বসাবেন।
+  ============================================================
+-->
+
+<!-- ========== 1. CSS (</style> ট্যাগের আগে যোগ করুন) ========== -->
+<style>
+/* ---------- Photo Gallery ---------- */
+#s-gallery { padding-block: 50px 30px; }
+.gallery-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 18px 0 22px;
+}
+.gallery-cats button {
+  padding: 8px 16px;
+  border-radius: 99px;
+  border: 1.5px solid rgba(201,164,92,.7);
+  background: rgba(251,243,234,.85);
+  color: var(--wine);
+  font: 500 11px var(--sans);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all .25s;
+}
+.gallery-cats button.active,
+.gallery-cats button:hover {
+  background: linear-gradient(180deg,#8a2a3d,#5e1828);
+  color: #f7e6b4;
+  border-color: var(--gold);
+}
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.gallery-grid .g-item {
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 8px 18px rgba(110,31,47,.2);
+  cursor: pointer;
+  background: #f0e2bf;
+}
+.gallery-grid .g-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .4s;
+}
+.gallery-grid .g-item:hover img { transform: scale(1.06); }
+.gallery-empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: #9a727a;
+  font-size: 14px;
+}
+
+/* Lightbox */
+#lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(30,5,15,.92);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+#lightbox.show { display: flex; }
+#lightbox img {
+  max-width: 100%;
+  max-height: 85vh;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0,0,0,.5);
+}
+#lightbox .close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(251,243,234,.9);
+  border: none;
+  font-size: 22px;
+  color: var(--wine);
+  cursor: pointer;
+}
+
+/* ---------- Reception Menu ---------- */
+#s-menu { padding-block: 46px 30px; }
+.menu-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 16px 0 24px;
+}
+.menu-cats button {
+  padding: 8px 16px;
+  border-radius: 99px;
+  border: 1.5px solid rgba(201,164,92,.7);
+  background: rgba(251,243,234,.85);
+  color: var(--wine);
+  font: 500 11px var(--sans);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.menu-cats button.active {
+  background: linear-gradient(180deg,#8a2a3d,#5e1828);
+  color: #f7e6b4;
+  border-color: var(--gold);
+}
+.menu-list {
+  max-width: 420px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.menu-card {
+  background: linear-gradient(180deg,#fffaf0,#fbf0de);
+  border: 1.5px solid rgba(201,164,92,.7);
+  border-radius: 14px;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  box-shadow: 0 6px 16px rgba(110,31,47,.12);
+}
+.menu-card .left h4 {
+  font: 600 16px var(--serif);
+  color: var(--wine);
+  margin-bottom: 3px;
+}
+.menu-card .left p {
+  font: 400 12px/1.5 var(--sans);
+  color: #7a5058;
+}
+.menu-card .badge {
+  font: 600 9.5px var(--sans);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gold-d);
+  background: rgba(201,164,92,.15);
+  padding: 4px 9px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.menu-empty {
+  text-align: center;
+  padding: 36px 20px;
+  color: #9a727a;
+  font-size: 14px;
+}
+</style>
+
+
+<!-- ========== 2. HTML SECTIONS (s5 এবং s6 এর মাঝে বা s7 এর আগে যোগ করুন) ========== -->
+
+<!-- PHOTO GALLERY -->
+<section class="sec" id="s-gallery">
+  <div class="eyebrow rv">Memories</div>
+  <h2 class="rv">Photo Gallery</h2>
+  <p class="sub rv">Our special moments captured</p>
+
+  <div class="gallery-cats rv" id="gallery-cats">
+    <button class="active" data-cat="all">All</button>
+    <!-- ক্যাটাগরি বাটনগুলো JS দিয়ে dynamically আসবে -->
+  </div>
+
+  <div class="gallery-grid rvb" id="gallery-grid">
+    <div class="gallery-empty">Loading photos…</div>
+  </div>
+</section>
+
+<!-- RECEPTION MENU -->
+<section class="sec" id="s-menu">
+  <div class="eyebrow rv">Reception</div>
+  <h2 class="rv">Menu Card</h2>
+  <p class="sub rv">What we will serve on the special day</p>
+
+  <div class="menu-cats rv" id="menu-cats">
+    <button class="active" data-cat="all">All</button>
+  </div>
+
+  <div class="menu-list rvb" id="menu-list-public">
+    <div class="menu-empty">Loading menu…</div>
+  </div>
+</section>
+
+<!-- Lightbox -->
+<div id="lightbox">
+  <button class="close" aria-label="Close">×</button>
+  <img src="" alt="Full photo">
+</div>
+
+
+<!-- ========== 3. JAVASCRIPT (মূল script এর শেষে বা আলাদা module হিসেবে যোগ করুন) ========== -->
+<script type="module">
+  // Firebase Config
+  const firebaseConfig = {
+    apiKey: "AIzaSyBF4CYQ-a6Hm0dujyYd1MGVmTk0mUAtVNE",
+    authDomain: "sakibwedsmuskan.firebaseapp.com",
+    projectId: "sakibwedsmuskan",
+    storageBucket: "sakibwedsmuskan.firebasestorage.app",
+    messagingSenderId: "576677287627",
+    appId: "1:576677287627:web:1491378275c7b7e15f2d4e",
+    measurementId: "G-BN3M9Y9MV9"
+  };
+
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // ---------- Gallery ----------
+  let allPhotos = [];
+  let currentCat = 'all';
+
+  async function loadGallery() {
+    const grid = document.getElementById('gallery-grid');
+    const catsEl = document.getElementById('gallery-cats');
+    if (!grid) return;
+
+    try {
+      const q = query(collection(db, 'photos'), orderBy('createdAt', 'desc'));
+      const snap = await getDocs(q);
+      allPhotos = [];
+      const cats = new Set();
+
+      snap.forEach(d => {
+        const data = d.data();
+        allPhotos.push(data);
+        if (data.category) cats.add(data.category);
+      });
+
+      // Category buttons
+      catsEl.innerHTML = '<button class="active" data-cat="all">All</button>';
+      [...cats].sort().forEach(c => {
+        const btn = document.createElement('button');
+        btn.dataset.cat = c;
+        btn.textContent = c;
+        catsEl.appendChild(btn);
+      });
+
+      catsEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          catsEl.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentCat = btn.dataset.cat;
+          renderGallery();
+        });
+      });
+
+      renderGallery();
+    } catch (e) {
+      console.error(e);
+      grid.innerHTML = '<div class="gallery-empty">Could not load photos</div>';
+    }
+  }
+
+  function renderGallery() {
+    const grid = document.getElementById('gallery-grid');
+    const filtered = currentCat === 'all' 
+      ? allPhotos 
+      : allPhotos.filter(p => p.category === currentCat);
+
+    if (!filtered.length) {
+      grid.innerHTML = '<div class="gallery-empty">No photos in this category yet</div>';
+      return;
+    }
+
+    grid.innerHTML = '';
+    filtered.forEach(p => {
+      const el = document.createElement('div');
+      el.className = 'g-item';
+      el.innerHTML = `<img src="${p.url}" alt="" loading="lazy">`;
+      el.addEventListener('click', () => openLightbox(p.url));
+      grid.appendChild(el);
+    });
+  }
+
+  // Lightbox
+  const lb = document.getElementById('lightbox');
+  function openLightbox(url) {
+    lb.querySelector('img').src = url;
+    lb.classList.add('show');
+  }
+  lb.querySelector('.close').addEventListener('click', () => lb.classList.remove('show'));
+  lb.addEventListener('click', e => { if (e.target === lb) lb.classList.remove('show'); });
+
+  // ---------- Menu ----------
+  let allMenu = [];
+  let currentMenuCat = 'all';
+
+  async function loadPublicMenu() {
+    const list = document.getElementById('menu-list-public');
+    const catsEl = document.getElementById('menu-cats');
+    if (!list) return;
+
+    try {
+      const q = query(collection(db, 'menu'), orderBy('createdAt', 'desc'));
+      const snap = await getDocs(q);
+      allMenu = [];
+      const cats = new Set();
+
+      snap.forEach(d => {
+        const data = d.data();
+        allMenu.push(data);
+        if (data.category) cats.add(data.category);
+      });
+
+      catsEl.innerHTML = '<button class="active" data-cat="all">All</button>';
+      [...cats].sort().forEach(c => {
+        const btn = document.createElement('button');
+        btn.dataset.cat = c;
+        btn.textContent = c;
+        catsEl.appendChild(btn);
+      });
+
+      catsEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          catsEl.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentMenuCat = btn.dataset.cat;
+          renderMenu();
+        });
+      });
+
+      renderMenu();
+    } catch (e) {
+      console.error(e);
+      list.innerHTML = '<div class="menu-empty">Could not load menu</div>';
+    }
+  }
+
+  function renderMenu() {
+    const list = document.getElementById('menu-list-public');
+    const filtered = currentMenuCat === 'all'
+      ? allMenu
+      : allMenu.filter(m => m.category === currentMenuCat);
+
+    if (!filtered.length) {
+      list.innerHTML = '<div class="menu-empty">No items in this category</div>';
+      return;
+    }
+
+    list.innerHTML = '';
+    filtered.forEach(m => {
+      const el = document.createElement('div');
+      el.className = 'menu-card';
+      el.innerHTML = `
+        <div class="left">
+          <h4>${m.name}</h4>
+          ${m.description ? `<p>${m.description}</p>` : ''}
+        </div>
+        <div class="badge">${m.category}</div>
+      `;
+      list.appendChild(el);
+    });
+  }
+
+  // Load when page is ready (after book opens)
+  // আপনি চাইলে startPage1() এর পরে বা window load এ কল করতে পারেন
+  document.addEventListener('DOMContentLoaded', () => {
+    // একটু দেরি করে লোড করুন যাতে intro শেষ হয়
+    setTimeout(() => {
+      loadGallery();
+      loadPublicMenu();
+    }, 4500);
+  });
+</script>

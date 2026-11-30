@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Admin Panel — Sakib & Muskan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --wine: #6e1f2f;
+      --wine2: #44101d;
+      --gold: #c9a45c;
+      --gold-l: #f0dc9f;
+      --ivory: #fbf3ea;
+      --blush: #f6d7d6;
+      --ink: #4b2a30;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Montserrat', system-ui, sans-serif;
+      background: linear-gradient(180deg, #fbe9e4 0%, #f7dad8 100%);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    h1, h2, h3 { font-family: 'Playfair Display', serif; color: var(--wine); }
+
+    /* ===== LOGIN ===== */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      background: var(--ivory);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 40px 32px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 20px 40px rgba(110,31,47,.2);
+      text-align: center;
+    }
+    .login-card h1 { font-size: 28px; margin-bottom: 8px; }
+    .login-card p { font-size: 13px; color: #7a5058; margin-bottom: 28px; }
+    .field { margin-bottom: 16px; text-align: left; }
+    .field label { display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; font-weight: 600; }
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid rgba(201,164,92,.6);
+      border-radius: 10px;
+      background: #fffaf0;
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+    }
+    .field input:focus { border-color: var(--wine); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 99px;
+      border: 1.5px solid var(--gold);
+      background: linear-gradient(180deg, #8a2a3d, #5e1828);
+      color: #f7e6b4;
+      font: 600 12px 'Montserrat';
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 8px;
+      transition: opacity .2s;
+    }
+    .btn:hover { opacity: .9; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn.outline {
+      background: transparent;
+      color: var(--wine);
+    }
+    .error { color: #b23a58; font-size: 13px; margin-top: 12px; min-height: 20px; }
+
+    /* ===== ADMIN LAYOUT ===== */
+    #admin-screen { display: none; min-height: 100vh; }
+    .topbar {
+      background: var(--wine);
+      color: #f7e6b4;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar h2 { font-size: 18px; color: #f7e6b4; }
+    .topbar button {
+      background: transparent;
+      border: 1px solid rgba(240,220,159,.5);
+      color: #f7e6b4;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 11px;
+      letter-spacing: .1em;
+      cursor: pointer;
+    }
+    .tabs {
+      display: flex;
+      gap: 0;
+      background: #fffaf0;
+      border-bottom: 1px solid rgba(201,164,92,.4);
+      position: sticky;
+      top: 52px;
+      z-index: 40;
+    }
+    .tab {
+      flex: 1;
+      padding: 14px;
+      text-align: center;
+      font-size: 12px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: #7a5058;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+    .tab.active {
+      color: var(--wine);
+      border-bottom-color: var(--wine);
+      background: rgba(246,215,214,.3);
+    }
+    .panel { display: none; padding: 24px 16px 60px; max-width: 900px; margin: 0 auto; }
+    .panel.active { display: block; }
+
+    /* Upload area */
+    .upload-box {
+      background: var(--ivory);
+      border: 2px dashed var(--gold);
+      border-radius: 16px;
+      padding: 28px 20px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .upload-box h3 { margin-bottom: 6px; }
+    .upload-box p { font-size: 13px; color: #7a5058; margin-bottom: 18px; }
+    .select-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    select, .file-label {
+      padding: 10px 14px;
+      border: 1.5px solid rgba(201,164,92,.6);
+      border-radius: 10px;
+      background: #fffaf0;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .file-label {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    input[type="file"] { display: none; }
+    .progress {
+      height: 6px;
+      background: #f0e2bf;
+      border-radius: 99px;
+      margin-top: 14px;
+      overflow: hidden;
+      display: none;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--wine));
+      width: 0%;
+      transition: width .3s;
+    }
+
+    /* Gallery grid in admin */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+    }
+    .photo-item {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 1;
+      background: #eee;
+      box-shadow: 0 4px 12px rgba(110,31,47,.15);
+    }
+    .photo-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-item .meta {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(40,5,15,.85));
+      color: #f7e6b4;
+      padding: 8px 8px 6px;
+      font-size: 10px;
+      letter-spacing: .05em;
+    }
+    .photo-item .del {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(110,31,47,.9);
+      color: #fff;
+      border: none;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Menu form */
+    .menu-form {
+      background: var(--ivory);
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+    .menu-form .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 560px) {
+      .menu-form .row { grid-template-columns: 1fr; }
+    }
+    .menu-list { display: flex; flex-direction: column; gap: 10px; }
+    .menu-item {
+      background: #fffaf0;
+      border: 1px solid rgba(201,164,92,.5);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .menu-item .info h4 { font-size: 15px; margin-bottom: 2px; }
+    .menu-item .info span { font-size: 12px; color: #7a5058; }
+    .menu-item .cat {
+      font-size: 10px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 600;
+    }
+    .empty { text-align: center; padding: 40px 20px; color: #9a727a; font-size: 14px; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--wine);
+      color: #f7e6b4;
+      padding: 12px 22px;
+      border-radius: 99px;
+      font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- ========== LOGIN ========== -->
+  <div id="login-screen">
+    <div class="login-card">
+      <h1>Admin Panel</h1>
+      <p>Sakib &amp; Muskan Wedding</p>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="email" placeholder="admin@example.com" autocomplete="username">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="btn" id="login-btn">Login</button>
+      <div class="error" id="login-error"></div>
+    </div>
+  </div>
+
+  <!-- ========== ADMIN ========== -->
+  <div id="admin-screen">
+    <div class="topbar">
+      <h2>Admin Panel</h2>
+      <button id="logout-btn">Logout</button>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="photos">Photo Gallery</div>
+      <div class="tab" data-tab="menu">Reception Menu</div>
+    </div>
+
+    <!-- PHOTOS TAB -->
+    <div class="panel active" id="panel-photos">
+      <div class="upload-box">
+        <h3>Upload Photos</h3>
+        <p>Select category and choose images (multiple allowed)</p>
+        <div class="select-row">
+          <select id="photo-category">
+            <option value="Haldi">Haldi</option>
+            <option value="Nikah">Nikah</option>
+            <option value="Reception">Reception</option>
+            <option value="Engagement">Engagement</option>
+            <option value="Family">Family</option>
+            <option value="Others">Others</option>
+          </select>
+          <label class="file-label">
+            <input type="file" id="photo-files" accept="image/*" multiple>
+            Choose Photos
+          </label>
+        </div>
+        <button class="btn" id="upload-btn" style="max-width:220px;margin:0 auto">Upload Selected</button>
+        <div class="progress" id="upload-progress"><div class="progress-bar" id="progress-bar"></div></div>
+      </div>
+
+      <h3 style="margin-bottom:14px;font-size:20px">Uploaded Photos</h3>
+      <div class="photo-grid" id="photo-grid">
+        <div class="empty">Loading photos…</div>
+      </div>
+    </div>
+
+    <!-- MENU TAB -->
+    <div class="panel" id="panel-menu">
+      <div class="menu-form">
+        <h3 style="margin-bottom:16px">Add Menu Item</h3>
+        <div class="row">
+          <div class="field">
+            <label>Category</label>
+            <select id="menu-category">
+              <option value="Starters">Starters</option>
+              <option value="Main Course">Main Course</option>
+              <option value="Biryani & Rice">Biryani & Rice</option>
+              <option value="Breads">Breads</option>
+              <option value="Desserts">Desserts</option>
+              <option value="Drinks">Drinks</option>
+              <option value="Others">Others</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Item Name</label>
+            <input type="text" id="menu-name" placeholder="e.g. Chicken Biryani">
+          </div>
+        </div>
+        <div class="field">
+          <label>Description (optional)</label>
+          <input type="text" id="menu-desc" placeholder="Short description">
+        </div>
+        <button class="btn" id="add-menu-btn" style="max-width:200px">Add Item</button>
+      </div>
+
+      <h3 style="margin-bottom:14px;font-size:20px">Current Menu</h3>
+      <div class="menu-list" id="menu-list">
+        <div class="empty">Loading menu…</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    // ========== Firebase Config ==========
+    const firebaseConfig = {
+      apiKey: "AIzaSyBF4CYQ-a6Hm0dujyYd1MGVmTk0mUAtVNE",
+      authDomain: "sakibwedsmuskan.firebaseapp.com",
+      projectId: "sakibwedsmuskan",
+      storageBucket: "sakibwedsmuskan.firebasestorage.app",
+      messagingSenderId: "576677287627",
+      appId: "1:576677287627:web:1491378275c7b7e15f2d4e",
+      measurementId: "G-BN3M9Y9MV9"
+    };
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    // ========== UI Helpers ==========
+    const $ = s => document.querySelector(s);
+    const $$ = s => [...document.querySelectorAll(s)];
+    function toast(msg) {
+      const t = $('#toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    // ========== Auth ==========
+    onAuthStateChanged(auth, user => {
+      if (user) {
+        $('#login-screen').style.display = 'none';
+        $('#admin-screen').style.display = 'block';
+        loadPhotos();
+        loadMenu();
+      } else {
+        $('#login-screen').style.display = 'flex';
+        $('#admin-screen').style.display = 'none';
+      }
+    });
+
+    $('#login-btn').addEventListener('click', async () => {
+      const email = $('#email').value.trim();
+      const pass = $('#password').value;
+      const err = $('#login-error');
+      err.textContent = '';
+      if (!email || !pass) { err.textContent = 'Email ও Password দিন'; return; }
+      $('#login-btn').disabled = true;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        err.textContent = 'লগইন ব্যর্থ। Email/Password চেক করুন।';
+        console.error(e);
+      }
+      $('#login-btn').disabled = false;
+    });
+
+    $('#logout-btn').addEventListener('click', () => signOut(auth));
+
+    // ========== Tabs ==========
+    $$('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        $$('.tab').forEach(t => t.classList.remove('active'));
+        $$('.panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        $(`#panel-${tab.dataset.tab}`).classList.add('active');
+      });
+    });
+
+    // ========== Photo Upload ==========
+    $('#upload-btn').addEventListener('click', async () => {
+      const files = $('#photo-files').files;
+      const category = $('#photo-category').value;
+      if (!files.length) { toast('কোনো ফটো সিলেক্ট করা হয়নি'); return; }
+
+      const progress = $('#upload-progress');
+      const bar = $('#progress-bar');
+      progress.style.display = 'block';
+      $('#upload-btn').disabled = true;
+
+      let done = 0;
+      for (const file of files) {
+        const name = `gallery/${category}/${Date.now()}_${file.name}`;
+        const storageRef = ref(storage, name);
+        const task = uploadBytesResumable(storageRef, file);
+
+        await new Promise((resolve, reject) => {
+          task.on('state_changed',
+            snap => {
+              const pct = ((done + snap.bytesTransferred / snap.totalBytes) / files.length) * 100;
+              bar.style.width = pct + '%';
+            },
+            reject,
+            async () => {
+              const url = await getDownloadURL(task.snapshot.ref);
+              await addDoc(collection(db, 'photos'), {
+                url,
+                category,
+                name: file.name,
+                path: name,
+                createdAt: serverTimestamp()
+              });
+              done++;
+              resolve();
+            }
+          );
+        });
+      }
+
+      bar.style.width = '100%';
+      toast(`${files.length} টি ফটো আপলোড হয়েছে`);
+      $('#photo-files').value = '';
+      setTimeout(() => {
+        progress.style.display = 'none';
+        bar.style.width = '0%';
+        $('#upload-btn').disabled = false;
+        loadPhotos();
+      }, 800);
+    });
+
+    // ========== Load Photos ==========
+    async function loadPhotos() {
+      const grid = $('#photo-grid');
+      grid.innerHTML = '<div class="empty">Loading…</div>';
+      try {
+        const q = query(collection(db, 'photos'), orderBy('createdAt', 'desc'));
+        const snap = await getDocs(q);
+        if (snap.empty) {
+          grid.innerHTML = '<div class="empty">এখনো কোনো ফটো আপলোড হয়নি</div>';
+          return;
+        }
+        grid.innerHTML = '';
+        snap.forEach(d => {
+          const data = d.data();
+          const el = document.createElement('div');
+          el.className = 'photo-item';
+          el.innerHTML = `
+            <img src="${data.url}" alt="${data.name || ''}" loading="lazy">
+            <div class="meta">${data.category}</div>
+            <button class="del" title="Delete">×</button>
+          `;
+          el.querySelector('.del').addEventListener('click', () => deletePhoto(d.id, data.path));
+          grid.appendChild(el);
+        });
+      } catch (e) {
+        console.error(e);
+        grid.innerHTML = '<div class="empty">Error loading photos</div>';
+      }
+    }
+
+    async function deletePhoto(id, path) {
+      if (!confirm('এই ফটো ডিলিট করবেন?')) return;
+      try {
+        await deleteDoc(doc(db, 'photos', id));
+        if (path) {
+          try { await deleteObject(ref(storage, path)); } catch (_) {}
+        }
+        toast('ফটো ডিলিট হয়েছে');
+        loadPhotos();
+      } catch (e) {
+        toast('ডিলিট ব্যর্থ');
+        console.error(e);
+      }
+    }
+
+    // ========== Menu ==========
+    $('#add-menu-btn').addEventListener('click', async () => {
+      const name = $('#menu-name').value.trim();
+      const category = $('#menu-category').value;
+      const desc = $('#menu-desc').value.trim();
+      if (!name) { toast('Item name দিন'); return; }
+
+      try {
+        await addDoc(collection(db, 'menu'), {
+          name,
+          category,
+          description: desc,
+          createdAt: serverTimestamp()
+        });
+        $('#menu-name').value = '';
+        $('#menu-desc').value = '';
+        toast('Menu item যোগ হয়েছে');
+        loadMenu();
+      } catch (e) {
+        toast('যোগ করতে সমস্যা হয়েছে');
+        console.error(e);
+      }
+    });
+
+    async function loadMenu() {
+      const list = $('#menu-list');
+      list.innerHTML = '<div class="empty">Loading…</div>';
+      try {
+        const q = query(collection(db, 'menu'), orderBy('createdAt', 'desc'));
+        const snap = await getDocs(q);
+        if (snap.empty) {
+          list.innerHTML = '<div class="empty">এখনো কোনো মেনু আইটেম নেই</div>';
+          return;
+        }
+        list.innerHTML = '';
+        snap.forEach(d => {
+          const data = d.data();
+          const el = document.createElement('div');
+          el.className = 'menu-item';
+          el.innerHTML = `
+            <div class="info">
+              <div class="cat">${data.category}</div>
+              <h4>${data.name}</h4>
+              ${data.description ? `<span>${data.description}</span>` : ''}
+            </div>
+            <button class="btn outline" style="width:auto;padding:6px 12px;font-size:11px" data-id="${d.id}">Delete</button>
+          `;
+          el.querySelector('button').addEventListener('click', () => deleteMenuItem(d.id));
+          list.appendChild(el);
+        });
+      } catch (e) {
+        console.error(e);
+        list.innerHTML = '<div class="empty">Error loading menu</div>';
+      }
+    }
+
+    async function deleteMenuItem(id) {
+      if (!confirm('এই আইটেম ডিলিট করবেন?')) return;
+      try {
+        await deleteDoc(doc(db, 'menu', id));
+        toast('ডিলিট হয়েছে');
+        loadMenu();
+      } catch (e) {
+        toast('ডিলিট ব্যর্থ');
+      }
+    }
+  </script>
+</body>
+</html>
